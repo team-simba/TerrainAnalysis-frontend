@@ -1,0 +1,482 @@
+@import "tailwindcss";
+
+/*
+ * Design system – pure liquid glass: neutral cool greys, white highlights (no accent colour), glass surfaces
+ * floating over a full-bleed map. Tailwind's slate/cyan scales are remapped so every component
+ * inherits the palette; component classes below define shape, spacing and states.
+ */
+@theme {
+  /* One typeface for the whole app (Heebo, bundled – offline) in three weights:
+     200 for display titles, 400 for text, 600 for emphasis. Numbers (coordinates) use Heebo's tabular figures. */
+  --font-sans: "Heebo", "Segoe UI", Arial, system-ui, sans-serif;
+  --font-mono: "Heebo", "Segoe UI", Arial, system-ui, sans-serif;
+  --font-weight-light: 400;
+  --font-weight-normal: 400;
+  --font-weight-medium: 600;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 600;
+
+  --color-slate-50: #f6f7f9;
+  --color-slate-100: #eceef2;
+  --color-slate-200: #d7dae0;
+  --color-slate-300: #b6bbc4;
+  --color-slate-400: #8f95a0;
+  --color-slate-500: #6a707b;
+  --color-slate-600: #484d56;
+  --color-slate-700: #31353c;
+  --color-slate-800: #202328;
+  --color-slate-900: #16181c;
+  --color-slate-950: #0d0f12;
+
+  /* the former accent scale is now "white glass": highlights and selections are white, not coloured */
+  --color-cyan-100: #ffffff;
+  --color-cyan-200: #ffffff;
+  --color-cyan-300: #f3f5f9;
+  --color-cyan-400: #e7ebf1;
+  --color-cyan-500: #d2d7df;
+  --color-cyan-600: #b0b6c0;
+  --color-cyan-700: #8b919b;
+  --color-cyan-800: #5e646d;
+  --color-cyan-900: #3b3f46;
+
+  --color-accent: #ffffff;
+  --color-accent-ink: #0b0d10;
+  --color-copper: #e3a66b;
+}
+
+:root {
+  /* Liquid glass materials */
+  --lg-rim:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.13),
+    inset 1.5px 1.5px 1px -0.5px rgba(255, 255, 255, 0.7),
+    inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.32),
+    inset 0 0 14px rgba(255, 255, 255, 0.06);
+  --lg-drop: 0 8px 28px rgba(0, 0, 0, 0.32), 0 1px 3px rgba(0, 0, 0, 0.22);
+  --lg-sheen: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 42%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.06) 100%);
+  /* clear glass: floating controls over the map */
+  /* enough tint to keep labels legible over bright, busy satellite imagery */
+  --lg-clear-tint: rgba(12, 16, 20, 0.34);
+  --lg-clear-backdrop: blur(6px) saturate(170%) brightness(0.8);
+  /* regular glass: panels with a lot of text */
+  --lg-regular-tint: rgba(14, 18, 22, 0.52);
+  --lg-regular-backdrop: blur(18px) saturate(170%) brightness(0.88);
+  /* legacy names still used by a few components */
+  --glass-bg: rgba(14, 18, 22, 0.52);
+  --glass-bg-strong: rgba(14, 18, 22, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-shadow: var(--lg-drop);
+  color-scheme: dark;
+}
+
+html, body, #root { height: 100%; margin: 0; overflow: hidden; }
+body {
+  background: #0c100e;
+  color: var(--color-slate-100);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* WKT, coordinates and numbers must always render left-to-right. */
+.ltr { direction: ltr; unicode-bidi: isolate; text-align: left; }
+.tabular { font-variant-numeric: tabular-nums; }
+.cesium-viewer, .cesium-widget { direction: ltr; }
+.cesium-widget-credits { display: none !important; }
+
+/* thin, quiet scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.14) transparent; }
+
+/* ------------------------------------------------------------------------------------------------
+ * Liquid glass (Apple style): see-through material that refracts the backdrop at its rim like a lens
+ * (#lg-lens-* SVG filters, see LiquidGlass.tsx), a light-catching rim (bright top-left, softer
+ * bottom-right) and capsule / very round shapes. "clear" for floating controls, "regular" (more frost +
+ * tint) where there is a lot of text. Engines without SVG backdrop filters keep the plain blur.
+ * ---------------------------------------------------------------------------------------------- */
+@utility glass {
+  background: var(--lg-sheen), var(--lg-regular-tint);
+  -webkit-backdrop-filter: var(--lg-regular-backdrop);
+  backdrop-filter: var(--lg-regular-backdrop);
+  backdrop-filter: url(#lg-lens-card) var(--lg-regular-backdrop);
+  box-shadow: var(--lg-rim), var(--lg-drop);
+}
+@utility glass-strong {
+  background: var(--lg-sheen), rgba(14, 18, 22, 0.82);
+  -webkit-backdrop-filter: var(--lg-regular-backdrop);
+  backdrop-filter: var(--lg-regular-backdrop);
+  box-shadow: var(--lg-rim), var(--lg-drop);
+}
+@utility glass-clear {
+  background: var(--lg-sheen), var(--lg-clear-tint);
+  -webkit-backdrop-filter: var(--lg-clear-backdrop);
+  backdrop-filter: var(--lg-clear-backdrop);
+  backdrop-filter: url(#lg-lens-card) var(--lg-clear-backdrop);
+  box-shadow: var(--lg-rim), var(--lg-drop);
+}
+/* lens shape for an element (pairs with glass / glass-clear) */
+@utility lens-pill {
+  backdrop-filter: url(#lg-lens-pill) var(--lg-clear-backdrop);
+}
+@utility lens-round {
+  backdrop-filter: url(#lg-lens-round) var(--lg-clear-backdrop);
+}
+@utility lens-panel {
+  backdrop-filter: url(#lg-lens-panel) var(--lg-regular-backdrop);
+}
+/* frosted glass without the refracting rim – for the tall side panel, where the rim reads as a band of another
+   colour along the bottom over varied imagery */
+@utility lens-none {
+  backdrop-filter: var(--lg-regular-backdrop);
+}
+@utility lens-panel-clear {
+  backdrop-filter: url(#lg-lens-panel) var(--lg-clear-backdrop);
+}
+
+@layer components {
+  .panel { @apply glass rounded-[26px] text-slate-50; }
+  .panel-clear { @apply glass-clear rounded-[26px] text-white; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45); }
+  .card {
+    @apply rounded-[18px] p-3;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.28);
+  }
+
+  .btn {
+    @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-4 py-1 text-center text-[13px] leading-tight font-medium text-balance
+      transition-[background,color,box-shadow,transform] duration-200 select-none
+      disabled:cursor-not-allowed disabled:opacity-35
+      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]
+      active:scale-[0.97];
+  }
+  /* white glass pill: the one strong action / the selected item */
+  .btn-primary {
+    color: #0b0d10;
+    font-weight: 600;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(243, 245, 249, 0.93) 55%, rgba(226, 231, 238, 0.9) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.16),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+      0 6px 18px rgba(0, 0, 0, 0.3);
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -2px 5px rgba(0, 0, 0, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 10px 26px rgba(0, 0, 0, 0.35); }
+  /* clear glass button */
+  .btn-ghost {
+    color: #f3f6f2;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.55), inset -1px -1px 0 -0.5px rgba(255, 255, 255, 0.18);
+  }
+  .btn-ghost:hover:not(:disabled) { background: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.07)); }
+  .btn-quiet { @apply bg-transparent text-slate-300 hover:bg-white/[0.08] hover:text-slate-50; }
+  .btn-active {
+    color: #0b0d10;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(243, 245, 249, 0.93) 55%, rgba(226, 231, 238, 0.9) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -2px 5px rgba(0, 0, 0, 0.12), 0 4px 14px rgba(0, 0, 0, 0.28);
+  }
+
+  .btn-danger {
+    color: #fecdd3;
+    background: linear-gradient(160deg, rgba(244, 63, 94, 0.26), rgba(244, 63, 94, 0.1));
+    box-shadow: inset 0 0 0 1px rgba(251, 113, 133, 0.35), inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.35);
+  }
+  .btn-danger:hover:not(:disabled) { background: linear-gradient(160deg, rgba(244, 63, 94, 0.36), rgba(244, 63, 94, 0.16)); }
+
+  .icon-btn {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-100 transition-[background,box-shadow] duration-200
+      disabled:cursor-not-allowed disabled:opacity-35
+      focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent)];
+  }
+  .icon-btn:hover:not(:disabled) {
+    color: #fff;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.05));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.5);
+  }
+  .icon-btn-active {
+    color: #0b0d10 !important;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(243, 245, 249, 0.93) 55%, rgba(226, 231, 238, 0.9) 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -2px 4px rgba(0, 0, 0, 0.14), 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+  }
+
+  .field {
+    @apply h-9 rounded-full px-3.5 text-[13px] text-slate-50 placeholder:text-slate-400 transition-[background,box-shadow] duration-150
+      focus:outline-none disabled:opacity-50;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1.5px 3px rgba(0, 0, 0, 0.25);
+  }
+  .field:focus {
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), inset 0 1.5px 3px rgba(0, 0, 0, 0.2), 0 0 0 3px rgba(255, 255, 255, 0.12);
+  }
+  .field option { background: #141a1c; color: #fff; }
+  textarea.field { @apply h-auto rounded-[16px] py-2; }
+  select.field { @apply pe-8; }
+  .label { @apply text-[11px] font-medium tracking-wide text-slate-300; }
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap; }
+  .chip { @apply inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium; }
+  .section-title { @apply text-[11px] font-semibold tracking-[0.08em] text-slate-300 uppercase; }
+  .kbd {
+    @apply inline-flex min-w-[1.5rem] items-center justify-center rounded-md px-1.5 text-[11px] font-semibold text-slate-100;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+  }
+}
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.animate-in { animation: fade-up 180ms ease-out both; }
+
+/* Start-screen video: flipped so the Earth is below the horizon (the station's structure ends up cropped above). */
+.home-video {
+  transform: scaleY(-1);
+}
+
+/* Start screen glass: same material, a little more tint for legibility over the bright daytime video. */
+.lg {
+  --lg-radius: 30px;
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--lg-radius);
+  background: var(--lg-sheen), rgba(10, 14, 18, 0.2);
+  -webkit-backdrop-filter: blur(4px) saturate(180%) brightness(0.84);
+  backdrop-filter: blur(4px) saturate(180%) brightness(0.84);
+  box-shadow: var(--lg-rim), 0 18px 46px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  overflow: hidden;
+}
+.lg-refract { backdrop-filter: url(#lg-lens-card) blur(4px) saturate(180%) brightness(0.84); }
+.lg-pill { backdrop-filter: url(#lg-lens-pill) blur(4px) saturate(180%) brightness(0.84); }
+/* specular sheen following the pointer */
+.lg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(380px circle at var(--mx, 25%) var(--my, -30%), rgba(255, 255, 255, 0.16), transparent 50%);
+  pointer-events: none;
+  z-index: 1;
+}
+.lg > * { position: relative; z-index: 3; }
+.lg-button { transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.25), box-shadow 0.3s ease, background 0.3s ease; }
+.lg-button:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.015);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.08) 100%), rgba(10, 14, 18, 0.18);
+  box-shadow: var(--lg-rim), 0 26px 56px rgba(0, 0, 0, 0.4);
+}
+.lg-button:active:not(:disabled) { transform: translateY(-1px) scale(0.99); }
+.lg-button:disabled { opacity: 0.45; cursor: not-allowed; }
+.lg-button[aria-pressed="true"] {
+  box-shadow: var(--lg-rim), inset 0 0 0 1.5px rgba(255, 255, 255, 0.6), inset 0 0 28px rgba(255, 255, 255, 0.14), 0 22px 52px rgba(0, 0, 0, 0.4);
+}
+.lg-chip {
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.1) 62%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -2px 6px rgba(0, 0, 0, 0.2), 0 6px 18px rgba(0, 0, 0, 0.25);
+  /* its own small lens (Control-Center-like round glass button) */
+  -webkit-backdrop-filter: blur(6px) saturate(180%) brightness(1.08);
+  backdrop-filter: blur(6px) saturate(180%) brightness(1.08);
+}
+.lg-field {
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1.5px 3px rgba(0, 0, 0, 0.28);
+  color: #fff;
+  padding: 0.6rem 1rem;
+  outline: none;
+}
+.lg-field:focus { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 0 0 3px rgba(255, 255, 255, 0.14); }
+.lg-field option { background: #12181a; color: #fff; }
+.lg-primary {
+  border-radius: 9999px;
+  color: #0b0d10;
+  font-weight: 600;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(243, 245, 249, 0.93) 55%, rgba(226, 231, 238, 0.9) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -2px 5px rgba(0, 0, 0, 0.16), 0 10px 26px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+.lg-primary:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
+.lg-primary:disabled { opacity: 0.45; }
+@media (prefers-reduced-transparency: reduce) {
+  .lg, .panel, .panel-clear { background: rgba(20, 26, 24, 0.94) !important; backdrop-filter: none !important; }
+}
+
+/* Computers without a GPU: no backdrop filters (they would be recomputed in software every frame); the glass keeps
+   its rim and sheen but uses an opaque tint so text stays legible. Set by glass/liquidGlass.ts. */
+.lg-flat {
+  --lg-clear-tint: rgba(18, 21, 26, 0.86);
+  --lg-regular-tint: rgba(18, 21, 26, 0.93);
+}
+.lg-flat .lg { background: var(--lg-sheen), rgba(18, 21, 26, 0.82) !important; }
+.lg-flat .lg-chip { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+
+/* Floating action bar inside a glass panel (exam / editor navigation): the same clear, light glass as the cards and
+   ghost buttons – a blurred, bright rim, never a dark strip. */
+.glass-bar {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.035));
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.5),
+    inset -1px -1px 0 -0.5px rgba(255, 255, 255, 0.16),
+    0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.lg-flat .glass-bar { background: rgba(40, 44, 50, 0.92); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Dropdowns (every <select> in the app): liquid glass – a clear glass pill with a chevron, and a glass picker list.
+   Chromium's customizable select (appearance: base-select) styles the open list too; older engines keep the glass
+   button and dark option rows. Low specificity (:where) so component classes can still adjust size / padding.
+   --------------------------------------------------------------------------------------------------------------- */
+:where(select) {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 2rem;
+  padding-block: 0.3rem;
+  padding-inline: 0.85rem 2rem;
+  border-radius: 9999px;
+  color: #f6f7f9;
+  background-color: rgba(255, 255, 255, 0.07);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-opacity='.7' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03));
+  background-repeat: no-repeat, no-repeat;
+  background-position: left 0.7rem center, 0 0;
+  background-size: 12px 12px, 100% 100%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+:where([dir="ltr"] select, select.ltr) { background-position: right 0.7rem center, 0 0; }
+:where(select):hover:not(:disabled) { background-color: rgba(255, 255, 255, 0.12); }
+:where(select):focus-visible { outline: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 0 3px rgba(255, 255, 255, 0.12); }
+:where(select):disabled { opacity: 0.45; cursor: default; }
+option { background-color: #1b1f24; color: #f6f7f9; }
+
+/* component classes (.field / .lg-field) set their own background: give them the chevron back */
+select.field,
+select.lg-field {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-opacity='.7' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 0.7rem center;
+  background-size: 12px 12px;
+  padding-inline-end: 2rem;
+}
+select.field.ltr,
+select.lg-field.ltr { background-position: right 0.7rem center; }
+
+@supports (appearance: base-select) {
+  :where(select),
+  ::picker(select) {
+    appearance: base-select;
+  }
+  :where(select)::picker-icon { display: none; }
+  /* the closed dropdown is a flex box: keep its text centred in the pill (vertically and horizontally) */
+  :where(select) {
+    align-items: center;
+    justify-content: center;
+    line-height: 1.2;
+  }
+  ::picker(select) {
+    margin-block: 6px;
+    padding: 5px;
+    border: none;
+    border-radius: 18px;
+    color: #f6f7f9;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03)), rgba(16, 19, 23, 0.62);
+    -webkit-backdrop-filter: blur(22px) saturate(1.6);
+    backdrop-filter: blur(22px) saturate(1.6);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+      inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.4),
+      0 18px 44px rgba(0, 0, 0, 0.45);
+    max-height: min(60vh, 420px);
+    overflow-y: auto;
+    transition: opacity 0.16s ease, transform 0.16s ease, overlay 0.16s allow-discrete, display 0.16s allow-discrete;
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  :where(select):open::picker(select) {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    :where(select):open::picker(select) { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  }
+  select option,
+  select.field option,
+  select.lg-field option {
+    background: transparent;
+    color: inherit;
+    padding: 0.45rem 0.8rem;
+    border-radius: 12px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  select option::checkmark { display: none; }
+  select option:hover,
+  select option:focus-visible { background: rgba(255, 255, 255, 0.12); outline: none; }
+  select option:checked {
+    color: #0b0d10;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(226, 231, 238, 0.9));
+  }
+  select option:disabled { opacity: 0.45; }
+}
+.lg-flat ::picker(select) { background: #1b1f24; backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* coordinates / numbers in "font-mono" spans: same typeface, fixed-width digits so columns line up */
+.font-mono { font-variant-numeric: tabular-nums; }
+
+/* radios / checkboxes in the light glass tone (not the browser blue) */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: #eef1f5;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* framed sections (fieldset.border): a soft glass card with its title inside, not a thin frame with a cut-in legend */
+fieldset.border {
+  border: 0 !important;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  padding: 10px 12px 12px;
+}
+fieldset > legend {
+  float: inline-start;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 6px;
+  font-weight: 600;
+  color: #e6e9ee;
+}
+fieldset > legend + * { clear: both; }
+
+/* floating actions at the bottom of a side panel: content scrolls under a soft fade, never cut lines behind them */
+/* the scrolling part of a panel with pinned actions (PanelSplit) fades out just above them */
+.panel-scroll {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+}
+
+/* hue strip of the glass colour picker */
+.hue-range {
+  appearance: none;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f33, #fb3, #ef3, #3e5, #3ee, #39f, #a3f, #f3c, #f33);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.hue-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+}
